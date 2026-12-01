@@ -62,7 +62,7 @@ try {
 
   step = "character screen";
   await page.click("#charsBtn");
-  ok((await page.$$("#charsPanel .cc")).length === 35, "35 characters in the grid");
+  ok((await page.$$("#charsPanel .cc")).length === 38, "38 characters in the grid");
   await shot(page, "04-characters");
   await page.click('#charsPanel [data-c="crooner"]');
   const card = await page.textContent("#charsPanel");
