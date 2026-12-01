@@ -16,7 +16,7 @@ Brief: mattgwagner/flop-lab#9.
 Everything is `public/index.html`: Canvas 2D and Web Audio, no image or audio files.
 
 - **Cast.** The draw functions are copied verbatim from `wagner-dashboard/cast.ts` and `cast-more.js`
-  (types stripped by esbuild, tree-shaken), plus the Conductor and Andy from `move-in-day`. Each drawing is painted once into a sprite and cut
+  (types stripped by esbuild, tree-shaken), plus the Conductor and Andy from `move-in-day`, and Major Crunch and a Crumbling from `wrap-night` (the `WRAP` closure, drawn still). Each drawing is painted once into a sprite and cut
   into head, torso, two arms and two legs by its `rig` (neck and hip cut lines, torso half-width). Each cut rides its bone,
   so at rest the character looks exactly like home. To add one, add a `CAST` entry and check the cut with
   `?debug&test=sheet&bones` (`&page=1` for the second row).
@@ -31,7 +31,7 @@ Everything is `public/index.html`: Canvas 2D and Web Audio, no image or audio fi
   units/tick), and `trampKick()` then lifts the *whole* body at 0.9 of that. Kicking only the touching points left the rest
   of the body falling, which dragged a 25 ft drop down to a 4 ft bounce. A gentle drop now bounces about 15 ft.
   The end-of-tick joint pass runs 3 times, because faster bodies squeezed narrow hips (Jack, Biscuit) past 1.6×.
-- **Maps.** `MAPS` in `index.html` (the names and order a kid picked): The Lake, The Forest, The Town, Starlite Cinema, The Pizzeria, The Test Lab. A map is
+- **Maps.** `MAPS` in `index.html` (the names and order a kid picked): The Lake, The Forest, The Town, Starlite Cinema, The Pizzeria, The Toy Shop, The Test Lab. A map is
   room data: `statics`, `fan`, `boxes`, the drop-race lane, `ground(x)` (where you can stand: the floor, a roof, a bank,
   or `null` over open water) and its painting. `useMap()` swaps them in; the 🗺️ button (M) opens the picker and the same
   friends come along. The Test Lab is the original room, number for number. Walls and banks reach far below the floor and
@@ -51,6 +51,10 @@ Everything is `public/index.html`: Canvas 2D and Web Audio, no image or audio fi
     machine is the fan, and its beam pops kernels.
   - **The Pizzeria** (by request). A solid counter with a ball of dough on top (trampoline material, like the
     Forest mushroom), a table (a floating top, like the Lab shelf), and the oven vent is the fan.
+  - **The Toy Shop** (Wrap Night). The big tree's three tiers are one-way ledges (`ledge(..., "bough")`, the Forest's
+    rule), a stack of presents to climb (blocks, so `ground(x)` is its top), a shelf, and the heater is the fan.
+- **Stuff.** `STUFF` in `index.html`: each tray piece is a rigid ring of points with its own weight, bounce, fan push and float. A
+  `breaks` piece (the snowball) goes poof on its first hard landing after a throw (`breakThings()`); dropped from the tray, it just sits.
 - **Throws.** A fling faster than 4 units/tick starts a flight; the first landing that isn't the trampoline (or a
   splash) ends it. Feet = horizontal distance of the body's middle / 30, on the ruler every map shares. Best per
   character is saved per player, per map.

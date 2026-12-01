@@ -200,7 +200,8 @@ const facts = await page.evaluate(() => {
     for (let k = 0; k < 400; k++) { F.step(1); const y = mid(); if (y > prev) falling = true; else if (falling) top = Math.max(top, (F.FLOOR - y) / F.PX_FT); prev = y; }
     return Math.round(top * 10) / 10;
   };
-  stuff.ball = rebound("ball"); stuff.box = rebound("box");
+  stuff.ball = rebound("ball"); stuff.box = rebound("box"); stuff.gift = rebound("gift");
+  if (!(stuff.gift > stuff.box * 2)) out.push("the present should bounce higher than a box: " + JSON.stringify(stuff));
   if (!(stuff.ball > 4 && stuff.ball > stuff.box * 3)) out.push("the ball should bounce well over a box: " + JSON.stringify(stuff));
   F.setMap("lake");
   const floatDepth = kind => {
@@ -237,6 +238,22 @@ const facts = await page.evaluate(() => {
     F.clearRoom(); F.resetBoxes(); F.boxes.length = 0; const calm = F.setPins(1000); F.step(600);
     if (calm.pins.some(p => F.pinTilt(p) > 0.2) || F.strikes !== s0 + 1) out.push("pins on their own should stand still");
   }
+  // the Toy Shop: someone dropped on the tree lands on a tier (one-way ledges like the Forest branches), not the floor
+  F.setMap("toyshop");
+  for (const id of ["crumbling", "crunch", "clonk"]) {
+    F.clearRoom(); F.resetBoxes();
+    const b = F.spawn(id, 1250, 250, "flop"); F.step(900);
+    const feet = Math.max(b.P[7].y + b.P[7].r, b.P[8].y + b.P[8].r);
+    if (!F.STATICS.filter(s => s.kind === "bough").some(s => Math.abs(feet - s.v[1]) < 4)) out.push(`${id} fell out of the tree: now ${b.state} with feet at ${Math.round(feet)}`);
+  }
+  // the snowball: dropped from the tray it sits there; thrown, it goes poof on landing; the present bounces
+  F.clearRoom(); F.resetBoxes(); F.boxes.length = 0;
+  const snow = F.dropStuff("snow"); F.step(400);
+  stuff.snowDropped = F.boxes.includes(snow);
+  if (!stuff.snowDropped) out.push("a snowball dropped from the tray should land in one piece");
+  const sp = snow.P[0]; F.grabAt(sp.x, sp.y); F.move(sp.x, sp.y - 200); F.step(20); F.move(sp.x + 300, sp.y - 300); F.step(4); F.release(); F.step(400);
+  stuff.snowThrown = F.boxes.includes(snow);
+  if (stuff.snowThrown) out.push("a thrown snowball should go poof when it lands");
   F.setMap("lab");
   return { out, hover, times, bounce, depth, stuff };
 });

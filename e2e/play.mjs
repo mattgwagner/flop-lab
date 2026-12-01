@@ -62,7 +62,7 @@ try {
 
   step = "character screen";
   await page.click("#charsBtn");
-  ok((await page.$$("#charsPanel .cc")).length === 33, "33 characters in the grid");
+  ok((await page.$$("#charsPanel .cc")).length === 35, "35 characters in the grid");
   await shot(page, "04-characters");
   await page.click('#charsPanel [data-c="crooner"]');
   const card = await page.textContent("#charsPanel");
@@ -76,7 +76,7 @@ try {
   step = "stuff tray";
   await page.click("#clearBtn"); // three friends standing can fill the Lab's whole drop zone, and then the pins have no room
   await page.click("#stuffBtn");
-  ok((await page.$$("#stuffPanel .mc")).length === 8, "8 kinds of stuff in the tray");
+  ok((await page.$$("#stuffPanel .mc")).length === 10, "10 kinds of stuff in the tray");
   await shot(page, "05b-stuff");
   const before = await F(page, () => __flop.boxes.length);
   await page.click('#stuffPanel [data-k="ball"]');
@@ -206,18 +206,18 @@ try {
 
   step = "maps";
   const mapBests = {};
-  for (const id of ["lake", "forest", "town", "cinema", "pizzeria"]) {
+  for (const id of ["lake", "forest", "town", "cinema", "pizzeria", "toyshop"]) {
     step = "map " + id;
     await page.click("#mapBtn");
     ok(await page.isVisible("#mapScr"), "🗺️ opens the map picker");
-    ok((await page.$$("#mapPanel .mc")).length === 6, "six maps to pick from");
+    ok((await page.$$("#mapPanel .mc")).length === 7, "seven maps to pick from");
     if (id === "lake") await shot(page, "15b-map-picker");
     await page.click(`#mapPanel [data-map="${id}"]`);
     ok(await page.isHidden("#mapScr"), "picking a map closes the picker");
     ok((await F(page, () => __flop.MAP.id)) === id, "now on " + id);
     ok((await F(page, () => __flop.S.map)) === id, "the save remembers " + id);
     ok(await F(page, () => __flop.bodies.some(b => b.c.id === "hoot")), "everyone came along");
-    const newcomer = { lake: "caw", forest: "andy", town: "conductor", cinema: "gulp", pizzeria: "pippa" }[id];
+    const newcomer = { lake: "caw", forest: "andy", town: "conductor", cinema: "gulp", pizzeria: "pippa", toyshop: "crunch" }[id];
     await page.click("#charsBtn"); await page.click(`#charsPanel [data-c="${newcomer}"]`); await page.click("#dropBtn");
     ok(await F(page, nc => __flop.bodies.some(b => b.c.id === nc), newcomer), `${newcomer} dropped in on ${id}`);
     await standing(page, newcomer, 15000);
@@ -233,7 +233,7 @@ try {
     ok(mapBests[id] >= f.ft, `the ${id} best is recorded: ${mapBests[id]}`);
     if (id === "lake") await shot(page, "15d-lake-splash");
     await page.click("#chartBtn");
-    ok((await page.textContent("#chartPanel .mapTabs button.on")).includes({ lake: "The Lake", forest: "The Forest", town: "The Town", cinema: "Starlite Cinema", pizzeria: "The Pizzeria" }[id]), "the chart opens on this map");
+    ok((await page.textContent("#chartPanel .mapTabs button.on")).includes({ lake: "The Lake", forest: "The Forest", town: "The Town", cinema: "Starlite Cinema", pizzeria: "The Pizzeria", toyshop: "The Toy Shop" }[id]), "the chart opens on this map");
     const mb = await page.$$eval("#chartPanel .bc", els => els.map(e => e.getAttribute("title")));
     ok(mb.some(t => t.startsWith(`Hoot: ${mapBests[id]} ft far`)), `Hoot's ${id} throw is on that map's chart: ${mb}`);
     await page.click('#chartPanel [data-map="lab"]');
@@ -252,9 +252,9 @@ try {
   ok((await page.textContent("#who")).trim() === "Tester", "same player after reload");
   ok((await F(page, () => __flop.S.best.lab.hoot)) === lf.ft, "best throw survives a reload");
   ok(await F(page, () => __flop.bodies.some(b => b.c.id === "crooner")), "the room comes back with Crooner in it");
-  ok((await F(page, () => __flop.MAP.id)) === "pizzeria", "the last map comes back after a reload");
-  ok((await page.textContent("#mapName")).trim() === "The Pizzeria", "the map button names it");
-  for (const id of ["lake", "forest", "town", "cinema", "pizzeria"]) ok((await F(page, id => __flop.S.best[id]?.hoot, id)) === mapBests[id], `the ${id} best survives a reload`);
+  ok((await F(page, () => __flop.MAP.id)) === "toyshop", "the last map comes back after a reload");
+  ok((await page.textContent("#mapName")).trim() === "The Toy Shop", "the map button names it");
+  for (const id of ["lake", "forest", "town", "cinema", "pizzeria", "toyshop"]) ok((await F(page, id => __flop.S.best[id]?.hoot, id)) === mapBests[id], `the ${id} best survives a reload`);
 
   step = "badges";
   await page.click("#badgeBtn");
@@ -322,12 +322,12 @@ try {
   await small.click("#charsClose");
   await small.click("#mapBtn");
   const maps = await small.$$eval("#mapPanel .mc", els => els.filter(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; }).length);
-  ok(maps === 6, "all 6 maps visible at 1366x768, saw " + maps);
+  ok(maps === 7, "all 7 maps visible at 1366x768, saw " + maps);
   await shot(small, "18b-1366-maps");
   await small.click('#mapPanel [data-map="lab"]');
   await small.click("#stuffBtn");
   const trays = await small.$$eval("#stuffPanel .mc, #stuffClose", els => els.filter(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth; }).length);
-  ok(trays === 9, "all 8 stuff cards and Close visible at 1366x768, saw " + trays);
+  ok(trays === 11, "all 10 stuff cards and Close visible at 1366x768, saw " + trays);
   await shot(small, "18c-1366-stuff");
   await small.click("#stuffClose");
   await small.click("#mapBtn");

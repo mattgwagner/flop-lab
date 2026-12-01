@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<!-- Flop Lab. One file: Canvas 2D + Web Audio. The cast drawings below are copied verbatim (types stripped by esbuild) from wagner-dashboard cast.ts and cast-more.js (6c53586), which copy them from the games. The Conductor and Andy are from move-in-day (a8a0a30). -->
+<!-- Flop Lab. One file: Canvas 2D + Web Audio. The cast drawings below are copied verbatim (types stripped by esbuild) from wagner-dashboard cast.ts and cast-more.js (6c53586), which copy them from the games. The Conductor and Andy are from move-in-day (a8a0a30). Major Crunch and the Crumbling are from wrap-night (103f6aa). -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -79,14 +79,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .labels { display: flex; justify-content: space-around; gap: 2px; margin: 6px 10px 0 48px; padding: 0 8px; }
 .lab { flex: 1; max-width: 80px; text-align: center; font-size: 13px; }
 .lab img { width: 40px; height: 40px; object-fit: contain; display: block; margin: 0 auto 2px; }
-.maps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.maps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .mc { background: #f3f7f9; border: 4px solid transparent; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .mc:hover { border-color: var(--go); background: #eaf6ef; }
 .mc.on { border-color: var(--go); }
-.mc canvas { display: block; width: 100%; height: min(190px, 22vh); border-radius: 12px; }
-.mc .n { font-weight: 700; font-size: 24px; }
+.mc canvas { display: block; width: 100%; height: min(160px, 20vh); border-radius: 12px; }
+.mc .n { font-weight: 700; font-size: 22px; }
 .mc .h { font-size: 15px; color: var(--muted); }
-.stuff { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.stuff { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
 .stuff .mc canvas { height: min(150px, 18vh); }
 .stuff .mc .n { font-size: 20px; }
 .stuff .mc .h { text-align: center; }
@@ -1553,6 +1553,63 @@ function drawGulp(x, y, s, o = {}) {
 }
 return { bopper: drawBopper, pippa: drawPippa, zoom: drawZoom, gulp: drawGulp };
   })();
+  var WRAP = (() => {
+// Wrap Night (copied verbatim): its helpers, and the cast drawn still (anim = 0, so the jaw is shut and the arms rest)
+const anim = 0;
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); }
+function fillStroke(fill, lw = 3) { ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = '#1d1430'; ctx.stroke(); }
+function glowEye(x, y, r, col, sleep) {
+  if (sleep) { ctx.strokeStyle = '#1d1430'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y - r * 0.2, r, 0.2, Math.PI - 0.2); ctx.stroke(); return; }
+  ctx.save();
+  ctx.shadowColor = col; ctx.shadowBlur = 12;
+  circ(x, y, r); ctx.fillStyle = col; ctx.fill();
+  ctx.restore();
+  circ(x, y, r * 0.4); ctx.fillStyle = '#1d1430'; ctx.fill();
+}
+function drawNut(x, y, k, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  const step = o.step ? Math.sin(anim / 90) * 6 : 0;
+  ctx.fillStyle = '#1d1430'; ctx.fillRect(-18, -12 + Math.min(0, step), 14, 12); ctx.fillRect(4, -12 + Math.min(0, -step), 14, 12);
+  rr(-16, -48 + Math.min(0, step), 12, 38, 3); fillStroke('#f4efe4');
+  rr(4, -48 + Math.min(0, -step), 12, 38, 3); fillStroke('#f4efe4');
+  rr(-24, -100, 48, 56, 6); fillStroke('#c8243a');
+  ctx.fillStyle = '#ffd23f'; for (let i = 0; i < 3; i++) { circ(0, -90 + i * 14, 3.5); ctx.fill(); }
+  ctx.fillStyle = '#1d1430'; ctx.fillRect(-24, -56, 48, 7);
+  rr(-34, -98, 11, 40, 4); fillStroke('#c8243a'); rr(23, -98, 11, 40, 4); fillStroke('#c8243a');
+  rr(-20, -136, 40, 38, 5); fillStroke('#f2c9a0');
+  const jaw = o.sleep ? 0 : (Math.sin(anim / 120) > 0.3 ? 7 : 0);
+  rr(-17, -112 + jaw, 34, 14, 3); fillStroke('#f2c9a0');
+  ctx.fillStyle = '#fff'; for (let i = 0; i < 5; i++) ctx.fillRect(-14 + i * 6, -112 + jaw, 4, 5);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(-8, -116, 10, 4, 0.2, 0, Math.PI * 2); ctx.ellipse(8, -116, 10, 4, -0.2, 0, Math.PI * 2); ctx.fill();
+  glowEye(-8, -126, 4.5, '#ffe14d', o.sleep); glowEye(8, -126, 4.5, '#ffe14d', o.sleep);
+  rr(-22, -178, 44, 44, 4); fillStroke('#1d1430');
+  ctx.fillStyle = '#ffd23f'; ctx.fillRect(-22, -144, 44, 6);
+  ctx.beginPath(); ctx.ellipse(10, -182, 6, 14, 0.3, 0, Math.PI * 2); fillStroke('#d7263d', 2);
+  ctx.restore();
+}
+function drawGinger(x, y, k, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  const sw = o.sleep ? 0 : Math.sin(anim / 110 + (o.seed || 0)) * 0.35;
+  const brown = '#b0662d';
+  ctx.save(); ctx.translate(-10, -30); ctx.rotate(sw); rr(-8, 0, 16, 30, 8); fillStroke(brown); ctx.restore();
+  ctx.save(); ctx.translate(10, -30); ctx.rotate(-sw); rr(-8, 0, 16, 30, 8); fillStroke(brown); ctx.restore();
+  rr(-22, -72, 44, 46, 14); fillStroke(brown);
+  ctx.save(); ctx.translate(-20, -64); ctx.rotate(0.9 + sw); rr(-7, 0, 14, 30, 7); fillStroke(brown); ctx.restore();
+  ctx.save(); ctx.translate(20, -64); ctx.rotate(-0.9 - sw); rr(-7, 0, 14, 30, 7); fillStroke(brown); ctx.restore();
+  circ(0, -92, 24); fillStroke(brown);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let i = 0; i <= 6; i++) ctx.lineTo(-18 + i * 6, -40 + (i % 2 ? -4 : 0));
+  ctx.stroke();
+  for (const [bx, by, c] of [[0, -62, '#d7263d'], [0, -50, '#3fbf6a']]) { circ(bx, by, 4.5); fillStroke(c, 2); }
+  glowEye(-9, -96, 5, '#ff5a5a', o.sleep); glowEye(9, -96, 5, '#ff5a5a', o.sleep);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let i = 0; i <= 6; i++) ctx.lineTo(-11 + i * 3.7, -82 + (i % 2 ? 4 : 0));
+  ctx.stroke();
+  ctx.restore();
+}
+return { nut: drawNut, ginger: drawGinger };
+  })();
   // cast.ts
   var ctx2 = null;
   var clamp2 = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -2261,7 +2318,7 @@ return { bopper: drawBopper, pippa: drawPippa, zoom: drawZoom, gulp: drawGulp };
   }
 
   // entry.ts
-  globalThis.CASTLIB = { drawWith, drawHoot, drawClonk, drawGrumble, drawMortimer, drawMaker, drawCrooner, COP, COMIC, BOLT, MOVEIN, drawRattle, drawJack, drawFang, DOORS, CREAK2, HOTEL, STOMP, CLOSING };
+  globalThis.CASTLIB = { drawWith, drawHoot, drawClonk, drawGrumble, drawMortimer, drawMaker, drawCrooner, COP, COMIC, BOLT, MOVEIN, drawRattle, drawJack, drawFang, DOORS, CREAK2, HOTEL, STOMP, CLOSING, WRAP };
 })();
 </script>
 <script>
@@ -2361,6 +2418,10 @@ const CAST = [
     bio: "Zoom is a roller-derby cheetah. He waits behind the Pit Stop door.", draw: (x, y, s) => L.CLOSING.zoom(x, y, s), rig: { neck: 0.36, hip: 0.67, sw: 0.22, cx: 0.39 } },
   { id: "gulp", name: "Gulp", home: "Closing Time", mass: 2, h: 175, top: -385, bot: 8,
     bio: "Gulp is the pelican usher at the Starlite Cinema. Toss him some popcorn!", draw: (x, y, s) => L.CLOSING.gulp(x, y, s), rig: { neck: 0.48, hip: 0.82, sw: 0.26, armTop: 0.38 } },
+  { id: "crunch", name: "Major Crunch", home: "Wrap Night", mass: 2, h: 165, top: -200, bot: 2,
+    bio: "Major Crunch is the nutcracker. He marches: step, stop, step. Listen for his jaw: clack, clack.", draw: (x, y, s) => L.WRAP.nut(x, y, s), rig: { neck: 0.49, hip: 0.75, sw: 0.34 } },
+  { id: "crumbling", name: "A Crumbling", home: "Wrap Night", mass: 1, h: 95, top: -120, bot: 2,
+    bio: "One of the gingerbread kids. Up close, a Crumbling crumbles into two little ones!", draw: (x, y, s) => L.WRAP.ginger(x, y, s), rig: { neck: 0.42, hip: 0.75, sw: 0.22 } },
 ];
 const BY_ID = Object.fromEntries(CAST.map(c => [c.id, c]));
 
@@ -2458,7 +2519,7 @@ const BOX = 70;
 const DEEP = FLOOR + 600;
 const block = (x0, top, x1, mat, kind) => convex([x0, top, x1, top, x1, DEEP, x0, DEEP], mat, kind);
 /** A thin ledge you land on from above and pass through from below (Forest branches). */
-const ledge = (x0, x1, top) => Object.assign(convex([x0, top, x1, top, x1, top + 14, x0, top + 14], MAT.branch, "branch"), { oneWay: true, x0, x1, top });
+const ledge = (x0, x1, top, kind = "branch") => Object.assign(convex([x0, top, x1, top, x1, top + 14, x0, top + 14], MAT.branch, kind), { oneWay: true, x0, x1, top });
 const LAB = {
   id: "lab", name: "The Test Lab", emoji: "🧪", blurb: "The trampoline, the ramps and the shelf.",
   statics: [
@@ -2546,13 +2607,30 @@ const PIZZERIA = {
     convex([600, 730, 800, 730, 800, 746, 600, 746], MAT.wood, "table"),
     convex([1160, 832, 1320, 832, 1320, FLOOR, 1160, FLOOR], MAT.wood, "ovenvent"),
   ],
-  fan: { x0: 1160, x1: 1320, top: 832, H: 600, push: 2.4 },
+  fan: { x0: 1160, x1: 1320, top: 832, H: 600, push: 2.4, hot: true },
   boxes: [[1480, FLOOR - BOX / 2 - 2], [1480, FLOOR - BOX * 1.5 - 4], [1580, FLOOR - BOX / 2 - 2]],
   race: { x: [880, 1060], feet: 230 }, drop: [450, 1100],
   ground: x => x < 420 ? PIZZA_COUNTER : FLOOR,
 };
+// The Toy Shop (Wrap Night): a big tree whose tiers are one-way ledges like the Forest branches, a stack of presents
+// to climb, a shelf, and the heater is the fan
+const TOY_STEPS = [[-600, 170, 640, ["#c8243a", "#1f6e43", "#1f3a8a"]], [170, 360, 750, ["#3a7bd5", "#c8243a"]]]; // with each stack's wrapping paper
+const TOY_TREE = 1250, TOY_TIERS = [[660, 190], [500, 140], [350, 90]]; // each tier's top and half-width
+const TOYSHOP = {
+  id: "toyshop", name: "The Toy Shop", emoji: "🎄", blurb: "Land in the big tree. Climb the presents!",
+  statics: [
+    ...TOY_STEPS.map(([a, b, top, paper]) => Object.assign(block(a, top, b, MAT.wood, "gifts"), { paper })),
+    ...TOY_TIERS.map(([top, hw]) => ledge(TOY_TREE - hw, TOY_TREE + hw, top, "bough")),
+    convex([1520, 470, 1740, 470, 1740, 486, 1520, 486], MAT.wood, "toyshelf"),
+    convex([560, 832, 720, 832, 720, FLOOR, 560, FLOOR], MAT.wood, "heater"),
+  ],
+  fan: { x0: 560, x1: 720, top: 832, H: 600, push: 2.4, hot: true },
+  boxes: [[1580, FLOOR - BOX / 2 - 2], [1580, FLOOR - BOX * 1.5 - 4], [1680, FLOOR - BOX / 2 - 2]],
+  race: { x: [780, 960], feet: 230 }, drop: [420, 1000],
+  ground: x => stepsGround(TOY_STEPS, x),
+};
 /** The requested order (the new ones go before the Test Lab). */
-const MAPS = [LAKE, FOREST, TOWN, CINEMA, PIZZERIA, LAB];
+const MAPS = [LAKE, FOREST, TOWN, CINEMA, PIZZERIA, TOYSHOP, LAB];
 const MAP_BY_ID = Object.fromEntries(MAPS.map(m => [m.id, m]));
 let MAP = LAB, STATICS, FAN, BOX_SPOTS, RACE_X, RACE_FEET, WATER = null;
 function useMap(id) {
@@ -2567,7 +2645,7 @@ const inWater = (x, y) => !!WATER && x > WATER.x0 && x < WATER.x1 && y > WATER.t
 let bodies = [], boxes = [], parts = [], tick = 0, seq = 0;
 let tool = "finger", ghost = false, fanOn = false, grab = null, mouse = { x: W / 2, y: 300, in: false, sx: 0, sy: 0 };
 let rescueLog = [];
-let race = null, marks = [], ripples = [], lastFlight = null, rescues = 0, paused = false;
+let race = null, marks = [], ripples = [], puffs = [], lastFlight = null, rescues = 0, paused = false;
 const recent = []; // grabbed particle positions for the release velocity
 
 function particle(x, y, r, im, owner) { const p = { x, y, px: x, py: y, r, im, owner, ax: 0, ay: 0, sup: 0, land: 0, fix: 0, hitv: 0 }; parts.push(p); return p; }
@@ -2609,6 +2687,8 @@ const STUFF = {
   beach: { name: "Beach ball", emoji: "🏐", blurb: "Big and light. The fan sends it way up!", shape: ring(40, 40, 10), im: 2, bim: 1, bounce: 0.7, fan: 0.35, float: 0.15, mat: MAT.ball },
   melon: { name: "Watermelon", emoji: "🍉", blurb: "Heavy! It goes THUD.", shape: ring(36, 26, 8), im: 1 / 3, bim: 1 / 12, fan: 8, float: 1.4, mat: MAT.box },
   pizza: { name: "Pizza slice", emoji: "🍕", blurb: "Straight from Pizza Rocket. Pepperoni!", shape: [[0, -34], [28, 30], [-28, 30]], im: 1.5, bim: 1 / 1.5, fan: 1.5, float: 0.4, mat: MAT.box },
+  gift: { name: "Present", emoji: "🎁", blurb: "Light and bouncy. What's inside? Nobody knows!", shape: rectShape(54, 46), im: 1.5, bim: 1 / 1.5, bounce: 0.6, fan: 1.2, float: 0.6, mat: MAT.box },
+  snow: { name: "Snowball", emoji: "⛄", blurb: "Throw it! It goes POOF when it lands.", shape: ring(22, 22, 8, Math.PI / 8), im: 1.2, bim: 1 / 1.2, fan: 1.2, float: 0.8, mat: MAT.box, breaks: true },
 };
 /** Pieces from the tray, on top of the map's own boxes. */
 const MAX_STUFF = 12;
@@ -2691,7 +2771,20 @@ function checkStrikes() {
     }
   }
 }
-function clearRoom() { bodies = []; grab = null; race = null; marks = []; ripples = []; rebuildParts(); }
+function clearRoom() { bodies = []; grab = null; race = null; marks = []; ripples = []; puffs = []; rebuildParts(); }
+/** A thrown snowball goes poof on its first hard landing: gone, with a puff of snow. Dropped from the tray, it just sits there. */
+function breakThings() {
+  const gone = [];
+  for (const bx of boxes) {
+    if (!bx.K.breaks) continue;
+    if (bx.thrown && !(grab && grab.owner === bx) && bx.P.some(p => p.hitv > 3)) {
+      const [x, y] = bodyCenter(bx);
+      for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 3; puffs.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, r: 4 + Math.random() * 6, t: 0 }); }
+      marks.push({ x, y: y - 40, text: "poof!", t: 50 }); sfx.squish(); gone.push(bx);
+    } else if (bx.thrown && thingSpeed(bx) < 1) bx.thrown = false;
+  }
+  if (gone.length) { boxes = boxes.filter(b => !gone.includes(b)); rebuildParts(); }
+}
 
 /* ---------- physics */
 function solveStick(s) {
@@ -2891,7 +2984,7 @@ const GETUP = 48;
 const PADDLE = 2200;
 const centerOf = pts => { let x = 0, y = 0; for (const p of pts) { x += p[0]; y += p[1]; } return [x / pts.length, y / pts.length]; };
 const ease = k => k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-function bodyCenter(b) { let x = 0, y = 0; for (const p of b.P) { x += p.x; y += p.y; } return [x / 9, y / 9]; }
+function bodyCenter(b) { let x = 0, y = 0; for (const p of b.P) { x += p.x; y += p.y; } return [x / b.P.length, y / b.P.length]; }
 function flop(b) { if (b.state !== "flop") { b.state = "flop"; b.anchor = null; b.flopT = 0; } b.still = 0; }
 
 /** Where a body can stand up near (x, y): slides sideways until its standing shape is clear. */
@@ -3009,6 +3102,7 @@ function step() {
   for (const b of bodies) for (const g of b.glue) { const p = b.P[g.i]; p.x = g.x; p.y = g.y; p.px = p.x; p.py = p.y; }
   for (const bx of boxes) fixBox(bx);
   checkStrikes();
+  breakThings();
   post();
 }
 
@@ -3087,6 +3181,8 @@ function post() {
   marks = marks.filter(m => m.t > 0);
   for (const r of ripples) r.t++;
   ripples = ripples.filter(r => r.t < 90);
+  for (const f of puffs) { f.t++; f.x += f.vx; f.y += f.vy; f.vy += 0.15; f.vx *= 0.96; }
+  puffs = puffs.filter(f => f.t < 45);
 }
 
 /** Swing upright, as one piece, to a clear spot near where they lie. */
@@ -3198,7 +3294,7 @@ function release() {
   if (!o.box) {
     for (const q of o.P) if (q !== p) { q.px = q.x - vx * 0.85; q.py = q.y - vy * 0.85; }
     if (Math.hypot(vx, vy) > 4 && !o.balloons.length && !o.glue.length) { o.flight = { x0: bodyCenter(o)[0], t: 0, air: 0, trail: [bodyCenter(o)] }; sfx.whee(); }
-  }
+  } else if (o.K.breaks && Math.hypot(vx, vy) > 4) o.thrown = true;
 }
 function poke(x, y) {
   let any = false;
@@ -3389,7 +3485,7 @@ function drawFanBeam() {
     for (let i = 0; i < 18; i++) { const ph = (tick * 4 + i * 97) % FAN.H, x = FAN.x0 + 14 + (i * 53) % (FAN.x1 - FAN.x0 - 28) + Math.sin((ph + i * 30) / 30) * 10; ctx.fillStyle = "#fff6c4"; ctx.beginPath(); ctx.ellipse(x, FAN.top - ph, 7, 6, 0, 0, Math.PI * 2); ctx.fill(); }
     return;
   }
-  ctx.strokeStyle = MAP.id === "pizzeria" ? "rgba(255,150,60,.55)" : "rgba(255,255,255,.55)"; ctx.lineWidth = 3;
+  ctx.strokeStyle = FAN.hot ? "rgba(255,150,60,.55)" : "rgba(255,255,255,.55)"; ctx.lineWidth = 3;
   for (let i = 0; i < 5; i++) {
     const x = FAN.x0 + 20 + i * 30, ph = (tick * 6 + i * 70) % FAN.H;
     ctx.beginPath();
@@ -3459,6 +3555,25 @@ function drawScenery() {
     ctx.fillStyle = "#2a120c"; ctx.beginPath(); ctx.moveTo(1180, 820); ctx.lineTo(1180, 720); ctx.quadraticCurveTo(1240, 650, 1300, 720); ctx.lineTo(1300, 820); ctx.fill();
     blob(1240, 800, 46, 20, "#ff8a1f"); blob(1240, 790, 28, 14, "#ffd35c");
     ctx.fillStyle = "#8a5a32"; ctx.fillRect(0, FLOOR - 10, W, 10);
+  } else if (m.id === "toyshop") {
+    // Wrap Night's shop after closing: striped wallpaper, a snowy window with the moon, and the big tree (its tiers are the ledges)
+    sky("#3a2754", "#5a3a5e");
+    ctx.fillStyle = "rgba(255,255,255,.04)"; for (let x = 0; x < W; x += 60) ctx.fillRect(x, 0, 28, FLOOR);
+    ctx.fillStyle = "#0d1a3a"; ctx.beginPath(); ctx.roundRect(560, 90, 300, 240, 12); ctx.fill(); ctx.strokeStyle = "#1d1430"; ctx.lineWidth = 8; ctx.stroke();
+    blob(780, 150, 30, 30, "#f7f1c8");
+    for (let i = 0; i < 22; i++) blob(570 + (i * 37 + tick * 0.4 * (1 + i % 3)) % 280, 100 + (i * 53 + tick * 0.6 * (1 + i % 2)) % 220, 3, 3, "#fff");
+    ctx.beginPath(); ctx.moveTo(710, 90); ctx.lineTo(710, 330); ctx.moveTo(560, 210); ctx.lineTo(860, 210); ctx.stroke();
+    const trunk = TOY_TIERS[0][0], apex = TOY_TIERS[TOY_TIERS.length - 1][0] - 180;
+    ctx.fillStyle = "#5a3820"; ctx.fillRect(TOY_TREE - 30, trunk, 60, FLOOR - trunk);
+    for (const [top, hw] of TOY_TIERS) {
+      ctx.beginPath(); ctx.moveTo(TOY_TREE, top - 180); ctx.lineTo(TOY_TREE + hw + 30, top + 8); ctx.lineTo(TOY_TREE - hw - 30, top + 8); ctx.closePath();
+      ctx.fillStyle = "#1f6e43"; ctx.fill(); ctx.strokeStyle = "#1d1430"; ctx.lineWidth = 4; ctx.stroke();
+    }
+    const cols = ["#ff4d4d", "#ffd23f", "#5ad1ff", "#9be88f", "#ff8ad8"];
+    for (let i = 0; i < 18; i++) { const [top, w] = TOY_TIERS[i % 3], j = Math.floor(i / 3), hw = w - 40, y = top - 56; blob(TOY_TREE - hw + (j / 5) * hw * 2, y + (j % 2) * 14, 7, 7, Math.sin(tick / 40 + i * 2.1) > -0.4 ? cols[i % 5] : "#333"); }
+    ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 14 : 32; ctx.lineTo(TOY_TREE + Math.cos(a) * r, apex + Math.sin(a) * r); } ctx.closePath();
+    ctx.fillStyle = "#ffd23f"; ctx.fill(); ctx.strokeStyle = "#1d1430"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#4a2f25"; ctx.fillRect(0, FLOOR - 10, W, 10);
   }
   if (fanOn) drawFanBeam();
   for (const s of STATICS) {
@@ -3495,8 +3610,17 @@ function drawScenery() {
       ctx.fillStyle = "#6b4426"; ctx.fillRect(v[0] + 20, v[5], 12, FLOOR - v[5]); ctx.fillRect(v[2] - 32, v[5], 12, FLOOR - v[5]);
       path(); ctx.fillStyle = "#e2453c"; ctx.fill(); ctx.fillStyle = "#fff"; for (let x = v[0]; x < v[2]; x += 40) ctx.fillRect(x, v[1], 20, 16);
       ctx.strokeStyle = "#8a1a28"; ctx.lineWidth = 2; path(); ctx.stroke();
-    } else if (s.kind === "ovenvent") { path(); ctx.fillStyle = "#4b3a34"; ctx.fill(); ctx.strokeStyle = "#a88a7a"; ctx.lineWidth = 3; for (let x = v[0] + 14; x < v[2] - 6; x += 16) { ctx.beginPath(); ctx.moveTo(x, v[1] + 2); ctx.lineTo(x, FLOOR - 2); ctx.stroke(); } }
-    else if (s.kind === "fan") { path(); drawFanBox(s); }
+    } else if (s.kind === "ovenvent" || s.kind === "heater") { const hot = s.kind === "heater"; path(); ctx.fillStyle = hot ? "#8a2a2a" : "#4b3a34"; ctx.fill(); ctx.strokeStyle = hot ? "#e8b8a0" : "#a88a7a"; ctx.lineWidth = 3; for (let x = v[0] + 14; x < v[2] - 6; x += 16) { ctx.beginPath(); ctx.moveTo(x, v[1] + 2); ctx.lineTo(x, FLOOR - 2); ctx.stroke(); } }
+    else if (s.kind === "gifts") {
+      // a stack of wrapped presents: paper, a ribbon down the middle and across, a bow on the top one
+      const x0 = Math.max(0, v[0]), x1 = v[2], top = v[1], paper = s.paper;
+      const n = paper.length, h = (FLOOR - top) / n;
+      for (let i = 0; i < n; i++) { const y = top + i * h; ctx.fillStyle = paper[i]; ctx.fillRect(x0, y, x1 - x0, h); ctx.strokeStyle = "#1d1430"; ctx.lineWidth = 3; ctx.strokeRect(x0, y, x1 - x0, h); ctx.fillStyle = "#ffd23f"; ctx.fillRect((x0 + x1) / 2 - 8, y, 16, h); ctx.fillRect(x0, y + h / 2 - 6, x1 - x0, 12); }
+      blob((x0 + x1) / 2 - 18, top - 8, 18, 10, "#ffd23f"); blob((x0 + x1) / 2 + 18, top - 8, 18, 10, "#ffd23f");
+    } else if (s.kind === "bough") { ctx.fillStyle = "#2f8a4f"; ctx.beginPath(); ctx.roundRect(v[0], v[1], v[2] - v[0], 14, 7); ctx.fill(); ctx.strokeStyle = "#e8e2d6"; ctx.lineWidth = 3; ctx.beginPath(); for (let x = v[0] + 10; x < v[2] - 10; x += 20) ctx.lineTo(x, v[1] + 5 + (x / 20 % 2) * 5); ctx.stroke(); }
+    else if (s.kind === "toyshelf") {
+      path(); ctx.fillStyle = "#7a4a2c"; ctx.fill(); ctx.strokeStyle = "#1d1430"; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = "#5a3820"; ctx.fillRect(v[0] + 20, v[5], 10, 22); ctx.fillRect(v[2] - 30, v[5], 10, 22);
+    } else if (s.kind === "fan") { path(); drawFanBox(s); }
   }
 }
 /** The water's surface goes in front of whoever is swimming. */
@@ -3555,6 +3679,13 @@ function paintThing(kind, x, y, a) {
     c.beginPath(); c.moveTo(0, -33); c.lineTo(28, 28); c.lineTo(-28, 28); c.closePath(); c.fillStyle = "#ffd25c"; c.fill(); outline("#c98a2a", 2.5);
     c.fillStyle = "#e3a043"; c.beginPath(); c.roundRect(-31, 24, 62, 11, 5); c.fill(); outline("#a8661c", 2);
     c.fillStyle = "#d8342c"; for (const [x, y] of [[0, -8], [-10, 12], [11, 14]]) { c.beginPath(); c.arc(x, y, 6, 0, Math.PI * 2); c.fill(); }
+  } else if (kind === "gift") {
+    c.beginPath(); c.rect(-27, -23, 54, 46); c.fillStyle = "#c8243a"; c.fill(); outline("#1d1430", 3);
+    c.fillStyle = "#ffd23f"; c.fillRect(-6, -23, 12, 46); c.fillRect(-27, -6, 54, 12);
+    for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 11, -29, 11, 7, s * 0.4, 0, Math.PI * 2); c.fillStyle = "#ffd23f"; c.fill(); outline("#1d1430", 2); }
+  } else if (kind === "snow") {
+    c.beginPath(); c.arc(0, 0, 23, 0, Math.PI * 2); c.fillStyle = "#fbfdff"; c.fill(); outline("#9fb8c8", 2.5);
+    c.fillStyle = "rgba(160,190,215,.45)"; for (const [x, y, r] of [[8, 8, 6], [-9, 10, 4], [11, -6, 3]]) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
   }
   c.restore();
 }
@@ -3619,6 +3750,7 @@ function drawFlights() {
   if (!live && lastFlight && tick - lastFlight.t < 600) { ctx.globalAlpha = Math.min(1, (600 - (tick - lastFlight.t)) / 120); dots(lastFlight.trail); tape(lastFlight.x0, lastFlight.x1, lastFlight.ft + " ft"); ctx.globalAlpha = 1; }
 }
 function drawMarks() {
+  for (const f of puffs) { ctx.fillStyle = `rgba(255,255,255,${1 - f.t / 45})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill(); }
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (const m of marks) {
     ctx.globalAlpha = Math.min(1, m.t / 30);
