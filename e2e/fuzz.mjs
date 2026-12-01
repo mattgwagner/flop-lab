@@ -6,8 +6,8 @@
 // has to be back on their feet (or swinging up), upright, within 20 seconds. Then the physics facts the toys show must hold:
 // N balloons float a friend whose weight needs N and N-1 don't, the fan floats lighter friends higher, and a
 // drop race lands heavy and light together. Seeds take turns across the maps (The Lake, The Forest, The Town, Starlite
-// Cinema, The Pizzeria, The Test Lab), and on the Lake nobody may end up standing in the water. Each map then gets its own facts: in the Lake heavy
-// friends float lower, the Forest's mushroom and the Pizzeria's dough bounce like the trampoline, the branches catch you, and the drop race
+// Cinema, The Pizzeria, The Toy Shop, The Test Lab), and on the Lake nobody may end up standing in the water. Each map then gets its own facts: in the Lake heavy
+// friends float lower, the Forest's mushroom and the Pizzeria's dough bounce like the trampoline, the branches and the Toy Shop's tree catch you, a thrown snowball goes poof, and the drop race
 // works everywhere. Usage: node e2e/fuzz.mjs [seeds]
 import { launch, pageUrl } from "./pw.mjs";
 const NS = +process.argv[2] || 120;
@@ -240,9 +240,9 @@ const facts = await page.evaluate(() => {
   }
   // the Toy Shop: someone dropped on the tree lands on a tier (one-way ledges like the Forest branches), not the floor
   F.setMap("toyshop");
-  for (const id of ["crumbling", "crunch", "clonk"]) {
+  for (const id of ["crumbling", "crunch", "clonk"]) for (const y0 of [250, 620]) {
     F.clearRoom(); F.resetBoxes();
-    const b = F.spawn(id, 1250, 250, "flop"); F.step(900);
+    const b = F.spawn(id, 1250, y0, "flop"); F.step(900);
     const feet = Math.max(b.P[7].y + b.P[7].r, b.P[8].y + b.P[8].r);
     if (!F.STATICS.filter(s => s.kind === "bough").some(s => Math.abs(feet - s.v[1]) < 4)) out.push(`${id} fell out of the tree: now ${b.state} with feet at ${Math.round(feet)}`);
   }
@@ -251,9 +251,13 @@ const facts = await page.evaluate(() => {
   const snow = F.dropStuff("snow"); F.step(400);
   stuff.snowDropped = F.boxes.includes(snow);
   if (!stuff.snowDropped) out.push("a snowball dropped from the tray should land in one piece");
-  const sp = snow.P[0]; F.grabAt(sp.x, sp.y); F.move(sp.x, sp.y - 200); F.step(20); F.move(sp.x + 300, sp.y - 300); F.step(4); F.release(); F.step(400);
-  stuff.snowThrown = F.boxes.includes(snow);
-  if (stuff.snowThrown) out.push("a thrown snowball should go poof when it lands");
+  // thrown sideways, and tossed straight up (it slows to a stop at the top, then falls)
+  for (const [dx, dy] of [[300, -100], [0, -60]]) {
+    F.clearRoom(); F.resetBoxes(); F.boxes.length = 0;
+    const ball = F.dropStuff("snow"); F.step(400);
+    const sp = ball.P[0]; F.grabAt(sp.x, sp.y); F.move(sp.x, sp.y - 200); F.step(20); F.move(sp.x + dx, sp.y - 200 + dy); F.step(4); F.release(); F.step(600);
+    if (F.boxes.includes(ball)) out.push(`a snowball thrown (${dx}, ${dy}) should go poof when it lands`);
+  }
   F.setMap("lab");
   return { out, hover, times, bounce, depth, stuff };
 });

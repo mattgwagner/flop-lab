@@ -2781,7 +2781,7 @@ function breakThings() {
       const [x, y] = bodyCenter(bx);
       for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 3; puffs.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, r: 4 + Math.random() * 6, t: 0 }); }
       marks.push({ x, y: y - 40, text: "poof!", t: 50 }); sfx.squish(); gone.push(bx);
-    } else if (bx.thrown && thingSpeed(bx) < 1) bx.thrown = false;
+    } else if (bx.thrown && thingSpeed(bx) < 1 && bx.P.some(p => p.sup)) bx.thrown = false; // resting, not the top of a toss
   }
   if (gone.length) { boxes = boxes.filter(b => !gone.includes(b)); rebuildParts(); }
 }

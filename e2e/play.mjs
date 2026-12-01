@@ -263,11 +263,12 @@ try {
   ok(bp.includes("so far"), "a counting badge shows progress: " + bp.match(/\d+ of \d+ so far/));
   await page.click("#badgeClose");
   // three balloons float Clonk, the heaviest: Up, up and away + Heavy lifter
-  await F(page, () => { const F = __flop; F.clearRoom(); F.spawn("clonk", 1500, F.groundAt(1500) ?? F.FLOOR, "stand"); });
+  // (Hoot may already have floated on the earlier one-balloon check before the pop landed; a badge keeps its first holder)
+  await F(page, () => { const F = __flop; delete F.S.badges.float; delete F.S.badges.heavy; F.clearRoom(); F.spawn("clonk", 1500, F.groundAt(1500) ?? F.FLOOR, "stand"); });
   await page.click('[data-tool="balloon"]');
   for (let i = 0; i < 3; i++) { const [x, y] = await F(page, () => { const h = __flop.bodies[0].P[0]; return __flop.toScreen(h.x, h.y); }); await page.mouse.click(x, y); await page.waitForTimeout(120); }
   await until(page, () => __flop.S.badges.heavy, null, 15000, "heavy lifter badge");
-  ok((await F(page, () => __flop.S.badges.float)).includes("Clonk"), "floating Clonk earns Up, up and away");
+  { const fb = await F(page, () => __flop.S.badges.float); ok(fb.includes("Clonk"), "floating Clonk earns Up, up and away: " + fb); }
   await page.click("#badgeBtn");
   ok((await page.textContent("#badgePanel")).includes("Clonk on 🎈🎈🎈"), "the badge shows what earned it");
   await shot(page, "16b-badges");
