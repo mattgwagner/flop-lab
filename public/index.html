@@ -3280,6 +3280,7 @@ function grabAt(x, y) {
   grab = p; recent.length = 0;
   if (!p.owner.box) { flop(p.owner); p.owner.flight = null; sfx.click(); }
   else if (p.owner.kind === "duck") sfx.squeak();
+  if (p.owner.box && p.owner.K.breaks) p.owner.thrown = false; // picked up: only a throw arms it again
   return true;
 }
 function release() {
